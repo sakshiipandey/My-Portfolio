@@ -77,6 +77,8 @@ button {
 
 .nav-links {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
     gap: 25px;
     list-style: none;
@@ -778,8 +780,12 @@ section p {
         top: 70px;
         left: 0;
         right: 0;
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
         padding: 20px 5%;
         flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
         align-items: flex-start;
         gap: 17px;
         border-bottom: 1px solid var(--border);
@@ -1303,4 +1309,66 @@ section p {
     .admin-project-actions {
         justify-content: flex-start;
     }
+}
+
+/* DYNAMIC CMS OPTIONAL ELEMENTS */
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.hero-stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hero-stat-item strong {
+    font-family: 'Manrope', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.hero-stat-item span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.education-list {
+    display: grid;
+    gap: 18px;
+}
+
+.education-institution {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text) !important;
+    margin-bottom: 4px;
+}
+
+.about-extra-info {
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 13px !important;
+}
+
+.skill-proficiency {
+    font-style: normal;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.project-image {
+    max-width: 100%;
+    border-radius: 12px;
+    margin-bottom: 16px;
 }

@@ -3,332 +3,1284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Admin Dashboard | Sakshi Pandey</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Portfolio CMS | Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 </head>
 
-<body class="admin-body">
+<body class="cms-body" data-active-tab="{{ active_tab or 'overview' }}">
 
-<div class="admin-container">
+<div class="cms-layout">
 
-    <!-- HEADER -->
-    <header class="admin-header">
+    <!-- SIDEBAR -->
+    <aside class="cms-sidebar" id="cms-sidebar" aria-label="Admin navigation">
+        <div class="cms-brand-row">
+            <a href="{{ url_for('home') }}" class="cms-brand">{{ site.brand_text }}<span>{{ site.brand_accent }}</span></a>
+            <span class="cms-badge">CMS</span>
+        </div>
 
-        <a href="{{ url_for('home') }}" class="brand">
-            Sakshi<span>.</span>
-        </a>
+        <nav class="cms-nav">
+            <button type="button" class="cms-nav-btn active" data-tab-target="overview">Overview</button>
+            <button type="button" class="cms-nav-btn" data-tab-target="navbar-cms">
+                Site &amp; Navbar <span class="cms-nav-count">{{ stats.nav_visible }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="home-cms">Home / Hero</button>
+            <button type="button" class="cms-nav-btn" data-tab-target="about-cms">About &amp; Highlights</button>
+            <button type="button" class="cms-nav-btn" data-tab-target="education-cms">
+                Education <span class="cms-nav-count">{{ stats.education }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="skills-cms">
+                Skills <span class="cms-nav-count">{{ stats.skills }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="projects-cms">
+                Projects <span class="cms-nav-count">{{ stats.projects }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="experience-cms">
+                Experience <span class="cms-nav-count">{{ stats.experience }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="resume-cms">
+                Resume <span class="cms-nav-count">{{ stats.resumes }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="certifications-cms">
+                Certifications <span class="cms-nav-count">{{ stats.certifications }}</span>
+            </button>
+            <button type="button" class="cms-nav-btn" data-tab-target="contact-cms">Contact &amp; Footer</button>
+        </nav>
 
-        <div class="admin-header-actions">
-            <a href="{{ url_for('home') }}" class="button">
+        <div class="cms-sidebar-footer">
+            <a href="{{ url_for('home') }}" target="_blank" rel="noopener noreferrer" class="cms-btn">
                 View Portfolio ↗
             </a>
-
-            <form method="POST"
-                  action="{{ url_for('admin_logout') }}">
-
-                <input type="hidden"
-                       name="_csrf_token"
-                       value="{{ csrf_token() }}">
-
-                <button type="submit" class="button">
-                    Logout
-                </button>
-
+            <form method="POST" action="{{ url_for('admin_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="cms-btn cms-btn-danger" style="width:100%;">Logout</button>
             </form>
         </div>
+    </aside>
 
-    </header>
-
-
-    <!-- DASHBOARD INTRO -->
-    <section class="admin-heading">
-
-        <p class="eyebrow">PRIVATE ADMIN AREA</p>
-
-        <h1>Welcome, <span>Sakshi!</span></h1>
-
-        <p class="muted">
-            Manage your portfolio projects from one place.
-        </p>
-
-    </section>
-
-
-    <!-- FLASH MESSAGES -->
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="flash {{ category }}">
-                {{ message }}
-            </div>
-        {% endfor %}
-    {% endwith %}
-
-
-    <!-- PROJECT FORM -->
-    <section class="admin-panel">
-
-        <h2 id="form-heading">Add New Project</h2>
-
-        <p class="muted">
-            Add a project or select an existing project to edit it.
-        </p>
-
-        <form method="POST"
-              action="{{ url_for('save_project') }}"
-              class="admin-form"
-              id="project-form">
-
-            <input type="hidden"
-                   name="_csrf_token"
-                   value="{{ csrf_token() }}">
-
-            <input type="hidden"
-                   name="project_id"
-                   id="project_id">
-
-            <label>
-                Project Name *
-                <input type="text"
-                       name="title"
-                       id="title"
-                       placeholder="e.g. Anomalous User Detection"
-                       required>
-            </label>
-
-            <label>
-                Project Description *
-                <textarea name="description"
-                          id="description"
-                          rows="4"
-                          placeholder="Describe your project..."
-                          required></textarea>
-            </label>
-
-            <label>
-                Technologies
-                <input type="text"
-                       name="tech"
-                       id="tech"
-                       placeholder="Python, Flask, XGBoost">
-                <small>Separate technologies using commas.</small>
-            </label>
-
-            <label>
-                GitHub Repository URL
-                <input type="url"
-                       name="github_url"
-                       id="github_url"
-                       placeholder="https://github.com/username/project">
-            </label>
-
-            <label>
-                Live Demo URL
-                <input type="url"
-                       name="live_url"
-                       id="live_url"
-                       placeholder="https://your-project-url.com">
-            </label>
-
-            <label>
-                Project Image URL (optional)
-                <input type="url"
-                       name="image_url"
-                       id="image_url"
-                       placeholder="https://example.com/image.png">
-            </label>
-
-            <label class="checkbox-label">
-                <input type="checkbox"
-                       name="featured"
-                       id="featured"
-                       value="1">
-
-                Feature this project
-            </label>
-
-            <div class="admin-form-actions">
-
-                <button type="submit"
-                        class="button primary"
-                        id="save-button">
-                    Add Project
+    <!-- MAIN CONTENT -->
+    <main class="cms-main">
+        <header class="cms-topbar">
+            <div class="cms-topbar-left">
+                <button type="button" class="cms-sidebar-toggle" id="cms-sidebar-toggle"
+                    aria-controls="cms-sidebar" aria-expanded="false" aria-label="Toggle admin menu">
+                    ☰
                 </button>
-
-                <button type="button"
-                        class="button"
-                        id="cancel-edit"
-                        hidden>
-                    Cancel Edit
-                </button>
-
+                <div>
+                    <p class="cms-eyebrow">PORTFOLIO CMS</p>
+                    <h1>Admin Dashboard</h1>
+                </div>
             </div>
 
-        </form>
-
-    </section>
-
-
-    <!-- PROJECT LIST -->
-    <section class="admin-panel admin-project-list">
-
-        <div class="admin-list-heading">
-            <div>
-                <p class="eyebrow">YOUR WORK</p>
-                <h2>Manage Projects</h2>
+            <div class="cms-topbar-actions">
+                <a href="{{ url_for('home') }}" target="_blank" rel="noopener noreferrer" class="cms-btn">
+                    Live Preview ↗
+                </a>
+                <form method="POST" action="{{ url_for('admin_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="cms-btn cms-btn-danger">Logout</button>
+                </form>
             </div>
+        </header>
 
-            <span class="project-count">
-                {{ projects|length }} projects
-            </span>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="cms-flashes">
+            {% for category, message in messages %}
+            <div class="cms-flash {{ category }}">
+                <span>{{ message }}</span>
+                <button type="button" class="cms-flash-close" aria-label="Dismiss">&times;</button>
+            </div>
+            {% endfor %}
         </div>
-
-
-        {% if projects %}
-
-            <div class="admin-projects">
-
-                {% for project in projects %}
-
-                <article class="admin-project-item">
-
-                    <div class="admin-project-info">
-
-                        <h3>{{ project['title'] }}</h3>
-
-                        <p>{{ project['description'] }}</p>
-
-                        {% if project['tech'] %}
-                            <p class="muted">
-                                {{ project['tech'] }}
-                            </p>
-                        {% endif %}
-
-                        {% if project['featured'] %}
-                            <span class="featured-label">
-                                Featured
-                            </span>
-                        {% endif %}
-
-                    </div>
-
-
-                    <div class="admin-project-actions">
-
-                        <button type="button"
-                                class="button edit-project"
-                                data-id="{{ project['id'] }}"
-                                data-title="{{ project['title'] }}"
-                                data-description="{{ project['description'] }}"
-                                data-tech="{{ project['tech'] }}"
-                                data-github="{{ project['github_url'] }}"
-                                data-live="{{ project['live_url'] }}"
-                                data-image="{{ project['image_url'] }}"
-                                data-featured="{{ project['featured'] }}">
-                            Edit
-                        </button>
-
-                        <form method="POST"
-                              action="{{ url_for('delete_project', project_id=project['id']) }}"
-                              onsubmit="return confirm('Are you sure you want to delete this project?');">
-
-                            <input type="hidden"
-                                   name="_csrf_token"
-                                   value="{{ csrf_token() }}">
-
-                            <button type="submit" class="button delete-button">
-                                Delete
-                            </button>
-
-                        </form>
-
-                    </div>
-
-                </article>
-
-                {% endfor %}
-
-            </div>
-
-        {% else %}
-
-            <div class="empty-projects">
-                <h3>No projects added yet</h3>
-
-                <p class="muted">
-                    Use the form above to add your first project.
-                </p>
-            </div>
-
         {% endif %}
+        {% endwith %}
 
-    </section>
+        <!-- TAB 1: OVERVIEW -->
+        <section class="cms-tab active" id="overview">
+            <div class="cms-stats-grid">
+                <button type="button" class="cms-stat-card" data-tab-target="projects-cms">
+                    <strong>{{ stats.projects }}</strong>
+                    <span>Projects</span>
+                </button>
+                <button type="button" class="cms-stat-card" data-tab-target="skills-cms">
+                    <strong>{{ stats.skills }}</strong>
+                    <span>Skills ({{ stats.categories }} Categories)</span>
+                </button>
+                <button type="button" class="cms-stat-card" data-tab-target="education-cms">
+                    <strong>{{ stats.education }}</strong>
+                    <span>Education Entries</span>
+                </button>
+                <button type="button" class="cms-stat-card" data-tab-target="certifications-cms">
+                    <strong>{{ stats.certifications }}</strong>
+                    <span>Certifications</span>
+                </button>
+            </div>
 
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Quick Management</h2>
+                        <p class="cms-muted">
+                            Every change saved here is stored in the database and appears immediately on the public portfolio without redeploying.
+                        </p>
+                    </div>
+                </div>
+                <div class="cms-actions">
+                    <button type="button" class="cms-btn cms-btn-primary" data-tab-target="home-cms">Edit Home &amp; Photo</button>
+                    <button type="button" class="cms-btn" data-tab-target="resume-cms">Upload / Replace Resume</button>
+                    <button type="button" class="cms-btn" data-tab-target="projects-cms">Manage Projects</button>
+                    <button type="button" class="cms-btn" data-tab-target="skills-cms">Manage Skills</button>
+                    <button type="button" class="cms-btn" data-tab-target="navbar-cms">Navbar &amp; Sections</button>
+                </div>
+            </div>
 
-    <!-- FOOTER -->
-    <footer class="admin-footer">
-        <p>Private dashboard · Sakshi Pandey</p>
-    </footer>
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Active Resume Status</h2>
+                        <p class="cms-muted">
+                            {% if active_resume %}
+                            Currently serving <strong>{{ active_resume.original_filename }}</strong> ({{ (active_resume.file_size / 1024)|round(1) }} KB)
+                            {% else %}
+                            No active resume uploaded yet.
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if active_resume %}
+                    <div class="cms-actions">
+                        <a href="{{ url_for('view_resume', v=active_resume.id) }}" target="_blank" rel="noopener noreferrer" class="cms-btn">View Public PDF ↗</a>
+                        <button type="button" class="cms-btn cms-btn-primary" data-tab-target="resume-cms">Manage Resume</button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
 
+        <!-- TAB 2: SITE & NAVBAR -->
+        <section class="cms-tab" id="navbar-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Site Settings &amp; Section Visibility</h2>
+                        <p class="cms-muted">Control metadata, navbar brand logo, and which sections appear on the portfolio.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_site_settings') }}" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Browser Page Title *
+                            <input type="text" name="site_title" value="{{ site.site_title }}" required>
+                        </label>
+                        <label class="cms-field">
+                            Author Meta
+                            <input type="text" name="meta_author" value="{{ site.meta_author }}">
+                        </label>
+                    </div>
+                    <label class="cms-field">
+                        SEO Meta Description
+                        <textarea name="meta_description" rows="2">{{ site.meta_description }}</textarea>
+                    </label>
+                    <div class="cms-grid-3">
+                        <label class="cms-field">
+                            Navbar Brand Text *
+                            <input type="text" name="brand_text" value="{{ site.brand_text }}" required>
+                        </label>
+                        <label class="cms-field">
+                            Brand Accent (e.g. .)
+                            <input type="text" name="brand_accent" value="{{ site.brand_accent }}">
+                        </label>
+                        <label class="cms-field">
+                            Theme Color
+                            <input type="text" name="theme_color" value="{{ site.theme_color }}">
+                        </label>
+                    </div>
+                    <div>
+                        <p class="cms-muted" style="margin-bottom:8px;">Section Visibility</p>
+                        <div class="cms-checks-grid">
+                            <label class="cms-check"><input type="checkbox" name="show_home" value="1" {% if site.show_home %}checked{% endif %}> Home Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_about" value="1" {% if site.show_about %}checked{% endif %}> About Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_education" value="1" {% if site.show_education %}checked{% endif %}> Education Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_skills" value="1" {% if site.show_skills %}checked{% endif %}> Skills Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_projects" value="1" {% if site.show_projects %}checked{% endif %}> Projects Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_experience" value="1" {% if site.show_experience %}checked{% endif %}> Experience Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_resume" value="1" {% if site.show_resume %}checked{% endif %}> Resume Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_certifications" value="1" {% if site.show_certifications %}checked{% endif %}> Certifications Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_contact" value="1" {% if site.show_contact %}checked{% endif %}> Contact Section</label>
+                            <label class="cms-check"><input type="checkbox" name="show_footer" value="1" {% if site.show_footer %}checked{% endif %}> Footer</label>
+                        </div>
+                    </div>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Save Site Settings</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2 id="nav-form-heading">Add Navigation Link</h2>
+                        <p class="cms-muted">Edit labels, update section links, enable/disable items, or reorder the navbar.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_nav_item') }}" class="cms-form" id="nav-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="nav_id" id="nav_id">
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Navigation Label *
+                            <input type="text" name="label" id="nav_label" placeholder="e.g. Experience" required>
+                        </label>
+                        <label class="cms-field">
+                            Section Link / URL *
+                            <input type="text" name="href" id="nav_href" placeholder="e.g. #experience" required>
+                        </label>
+                    </div>
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="is_visible" id="nav_visible" value="1" checked>
+                        Show in Navbar
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary" id="nav-save-btn">Add Nav Link</button>
+                        <button type="button" class="cms-btn" id="nav-cancel-btn" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div><h2>Navbar Items ({{ nav_items|length }})</h2></div>
+                </div>
+                <div class="cms-list">
+                    {% for item in nav_items %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>
+                                {{ item.label }}
+                                {% if item.is_visible %}
+                                <span class="cms-pill cms-pill-success">Visible</span>
+                                {% else %}
+                                <span class="cms-pill cms-pill-muted">Hidden</span>
+                                {% endif %}
+                            </h3>
+                            <p>Target: {{ item.href }}</p>
+                        </div>
+                        <div class="cms-row-actions">
+                            <form method="POST" action="{{ url_for('move_nav_item', item_id=item.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="cms-btn cms-btn-sm" title="Move Up">↑</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('move_nav_item', item_id=item.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="cms-btn cms-btn-sm" title="Move Down">↓</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('toggle_nav_item', item_id=item.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-sm">{{ 'Hide' if item.is_visible else 'Show' }}</button>
+                            </form>
+                            <button type="button" class="cms-btn cms-btn-sm edit-nav"
+                                data-id="{{ item.id }}"
+                                data-label="{{ item.label }}"
+                                data-href="{{ item.href }}"
+                                data-visible="{{ item.is_visible }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_nav_item', item_id=item.id) }}"
+                                data-confirm="Delete navigation item '{{ item.label }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: HOME / HERO -->
+        <section class="cms-tab" id="home-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Home &amp; Profile Card Management</h2>
+                        <p class="cms-muted">Edit name, headline, intro, hero description, CTA buttons, profile photo, and optional counters.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_profile') }}" enctype="multipart/form-data" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Full Name *
+                            <input type="text" name="name" value="{{ profile.name }}" required>
+                        </label>
+                        <label class="cms-field">
+                            Introduction Eyebrow
+                            <input type="text" name="eyebrow" value="{{ profile.eyebrow }}">
+                        </label>
+                    </div>
+
+                    <div class="cms-grid-3">
+                        <label class="cms-field">
+                            Headline Line 1
+                            <input type="text" name="headline_prefix" value="{{ profile.headline_prefix }}">
+                        </label>
+                        <label class="cms-field">
+                            Headline Accent (Highlighted)
+                            <input type="text" name="headline_accent" value="{{ profile.headline_accent }}">
+                        </label>
+                        <label class="cms-field">
+                            Headline Line 3
+                            <input type="text" name="headline_suffix" value="{{ profile.headline_suffix }}">
+                        </label>
+                    </div>
+
+                    <label class="cms-field">
+                        Hero Description
+                        <textarea name="hero_description" rows="3">{{ profile.hero_description }}</textarea>
+                    </label>
+
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Primary CTA Button Text
+                            <input type="text" name="cta_primary_text" value="{{ profile.cta_primary_text }}">
+                        </label>
+                        <label class="cms-field">
+                            Primary CTA Link
+                            <input type="text" name="cta_primary_url" value="{{ profile.cta_primary_url }}" placeholder="#projects">
+                        </label>
+                        <label class="cms-field">
+                            Secondary CTA Button Text
+                            <input type="text" name="cta_secondary_text" value="{{ profile.cta_secondary_text }}">
+                        </label>
+                        <label class="cms-field">
+                            Secondary CTA Link (leave empty to use Active Resume)
+                            <input type="text" name="cta_secondary_url" value="{{ profile.cta_secondary_url }}" placeholder="Optional custom URL">
+                        </label>
+                    </div>
+
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Upload Profile Photo (PNG/JPG/WEBP)
+                            <input type="file" name="profile_image_file" accept="image/*" data-preview-target="profile-img-preview">
+                            <div class="cms-preview-box" id="profile-img-preview">
+                                {% if profile.profile_image_key %}
+                                <img class="cms-preview-img" src="{{ url_for('serve_media', storage_key=profile.profile_image_key) }}" alt="Current profile photo">
+                                {% elif profile.profile_image_url %}
+                                <img class="cms-preview-img" src="{{ profile.profile_image_url }}" alt="Current profile photo">
+                                {% else %}
+                                <span class="cms-muted">Using default static profile photo.</span>
+                                {% endif %}
+                            </div>
+                        </label>
+                        <div style="display:grid; gap:12px; align-content:start;">
+                            <label class="cms-field">
+                                Or External Profile Image URL
+                                <input type="url" name="profile_image_url" value="{{ profile.profile_image_url }}" placeholder="https://...">
+                            </label>
+                            <label class="cms-check">
+                                <input type="checkbox" name="remove_profile_image" value="1">
+                                Remove uploaded profile photo
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Profile Card Eyebrow
+                            <input type="text" name="profile_eyebrow" value="{{ profile.profile_eyebrow }}">
+                        </label>
+                        <label class="cms-field">
+                            Profile Card Subtitle
+                            <input type="text" name="profile_subtitle" value="{{ profile.profile_subtitle }}">
+                        </label>
+                    </div>
+
+                    <div class="cms-grid-2">
+                        <label class="cms-field">Detail 1 Label<input type="text" name="detail_1_label" value="{{ profile.detail_1_label }}"></label>
+                        <label class="cms-field">Detail 1 Value<input type="text" name="detail_1_value" value="{{ profile.detail_1_value }}"></label>
+                        <label class="cms-field">Detail 2 Label<input type="text" name="detail_2_label" value="{{ profile.detail_2_label }}"></label>
+                        <label class="cms-field">Detail 2 Value<input type="text" name="detail_2_value" value="{{ profile.detail_2_value }}"></label>
+                        <label class="cms-field">Detail 3 Label<input type="text" name="detail_3_label" value="{{ profile.detail_3_label }}"></label>
+                        <label class="cms-field">Detail 3 Value<input type="text" name="detail_3_value" value="{{ profile.detail_3_value }}"></label>
+                    </div>
+
+                    <div>
+                        <p class="cms-muted" style="margin-bottom:8px;">Statistics / Numerical Counters</p>
+                        <div class="cms-grid-3">
+                            <label class="cms-field">Stat 1 Number<input type="text" name="stat_1_value" value="{{ profile.stat_1_value }}"></label>
+                            <label class="cms-field">Stat 2 Number<input type="text" name="stat_2_value" value="{{ profile.stat_2_value }}"></label>
+                            <label class="cms-field">Stat 3 Number<input type="text" name="stat_3_value" value="{{ profile.stat_3_value }}"></label>
+                            <label class="cms-field">Stat 1 Label<input type="text" name="stat_1_label" value="{{ profile.stat_1_label }}"></label>
+                            <label class="cms-field">Stat 2 Label<input type="text" name="stat_2_label" value="{{ profile.stat_2_label }}"></label>
+                            <label class="cms-field">Stat 3 Label<input type="text" name="stat_3_label" value="{{ profile.stat_3_label }}"></label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="cms-muted" style="margin-bottom:8px;">Enable / Disable Home Elements</p>
+                        <div class="cms-checks-grid">
+                            <label class="cms-check"><input type="checkbox" name="show_eyebrow" value="1" {% if profile.show_eyebrow %}checked{% endif %}> Show Intro Eyebrow</label>
+                            <label class="cms-check"><input type="checkbox" name="show_description" value="1" {% if profile.show_description %}checked{% endif %}> Show Hero Description</label>
+                            <label class="cms-check"><input type="checkbox" name="show_cta_primary" value="1" {% if profile.show_cta_primary %}checked{% endif %}> Show Primary Button</label>
+                            <label class="cms-check"><input type="checkbox" name="show_cta_secondary" value="1" {% if profile.show_cta_secondary %}checked{% endif %}> Show Secondary Button</label>
+                            <label class="cms-check"><input type="checkbox" name="show_socials" value="1" {% if profile.show_socials %}checked{% endif %}> Show Hero Social Links</label>
+                            <label class="cms-check"><input type="checkbox" name="show_profile_card" value="1" {% if profile.show_profile_card %}checked{% endif %}> Show Profile Card</label>
+                            <label class="cms-check"><input type="checkbox" name="show_profile_photo" value="1" {% if profile.show_profile_photo %}checked{% endif %}> Show Profile Photo</label>
+                            <label class="cms-check"><input type="checkbox" name="show_stats" value="1" {% if profile.show_stats %}checked{% endif %}> Show Stats Counters</label>
+                        </div>
+                    </div>
+
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Save Home Section</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 4: ABOUT & HIGHLIGHTS -->
+        <section class="cms-tab" id="about-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>About Section Content</h2>
+                        <p class="cms-muted">Edit personal introduction, full description, extra info, and visibility.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_about') }}" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Eyebrow<input type="text" name="eyebrow" value="{{ about.eyebrow }}"></label>
+                        <label class="cms-field">Heading *<input type="text" name="heading" value="{{ about.heading }}" required></label>
+                        <label class="cms-field">Subheading<input type="text" name="subheading" value="{{ about.subheading }}"></label>
+                    </div>
+                    <label class="cms-field">
+                        Personal Introduction (Paragraph 1)
+                        <textarea name="intro_paragraph" rows="3">{{ about.intro_paragraph }}</textarea>
+                    </label>
+                    <label class="cms-field">
+                        Complete About Description (separate paragraphs with a blank line)
+                        <textarea name="description" rows="5">{{ about.description }}</textarea>
+                    </label>
+                    <label class="cms-field">
+                        Additional Profile Info (optional badge/note)
+                        <input type="text" name="profile_info" value="{{ about.profile_info }}" placeholder="e.g. Open to ML & Data Science Internships">
+                    </label>
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="is_visible" value="1" {% if about.is_visible %}checked{% endif %}>
+                        About Section Visible
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Save About Section</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2 id="highlight-form-heading">Add About Highlight / Achievement</h2>
+                        <p class="cms-muted">Manage the highlight cards displayed alongside your About text.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_about_highlight') }}" class="cms-form" id="highlight-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="highlight_id" id="highlight_id">
+                    <div class="cms-grid-2">
+                        <label class="cms-field">Badge / Number<input type="text" name="badge_number" id="highlight_badge" placeholder="04"></label>
+                        <label class="cms-field">Title *<input type="text" name="title" id="highlight_title" placeholder="e.g. Hackathon Finalist" required></label>
+                    </div>
+                    <label class="cms-field">
+                        Description
+                        <textarea name="description" id="highlight_description" rows="2"></textarea>
+                    </label>
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="is_visible" id="highlight_visible" value="1" checked>
+                        Visible
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary" id="highlight-save-btn">Add Highlight</button>
+                        <button type="button" class="cms-btn" id="highlight-cancel-btn" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header"><div><h2>Highlights &amp; Achievements ({{ about_highlights|length }})</h2></div></div>
+                <div class="cms-list">
+                    {% for item in about_highlights %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>{{ item.badge_number }} · {{ item.title }}
+                                {% if not item.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                            </h3>
+                            <p>{{ item.description }}</p>
+                        </div>
+                        <div class="cms-row-actions">
+                            <form method="POST" action="{{ url_for('move_about_highlight', item_id=item.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('move_about_highlight', item_id=item.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                            </form>
+                            <button type="button" class="cms-btn cms-btn-sm edit-highlight"
+                                data-id="{{ item.id }}"
+                                data-badge="{{ item.badge_number }}"
+                                data-title="{{ item.title }}"
+                                data-description="{{ item.description }}"
+                                data-visible="{{ item.is_visible }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_about_highlight', item_id=item.id) }}"
+                                data-confirm="Delete highlight '{{ item.title }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: EDUCATION -->
+        <section class="cms-tab" id="education-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2 id="edu-form-heading">Add Education Entry</h2>
+                        <p class="cms-muted">Add, edit, delete, or reorder your academic background.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_education') }}" class="cms-form" id="edu-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="education_id" id="education_id">
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Short Marker<input type="text" name="marker" id="edu_marker" placeholder="e.g. B.Tech"></label>
+                        <label class="cms-field">Degree *<input type="text" name="degree" id="edu_degree" placeholder="Bachelor of Technology" required></label>
+                        <label class="cms-field">Institution<input type="text" name="institution" id="edu_institution" placeholder="University / School"></label>
+                    </div>
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Field of Study<input type="text" name="field_of_study" id="edu_field" placeholder="Computer Science and Engineering"></label>
+                        <label class="cms-field">Duration<input type="text" name="duration" id="edu_duration" placeholder="2024 – 2028"></label>
+                        <label class="cms-field">CGPA / Grade<input type="text" name="cgpa" id="edu_cgpa" placeholder="e.g. 9.1 CGPA"></label>
+                    </div>
+                    <label class="cms-field">
+                        Description
+                        <textarea name="description" id="edu_description" rows="3"></textarea>
+                    </label>
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="is_visible" id="edu_visible" value="1" checked>
+                        Visible on Portfolio
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary" id="edu-save-btn">Add Education</button>
+                        <button type="button" class="cms-btn" id="edu-cancel-btn" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header"><div><h2>Education Entries ({{ education_list|length }})</h2></div></div>
+                <div class="cms-list">
+                    {% for edu in education_list %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>{{ edu.marker }} · {{ edu.degree }}
+                                {% if not edu.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                            </h3>
+                            <p>{{ edu.institution }} {{ edu.field_of_study }} {% if edu.duration %}· {{ edu.duration }}{% endif %} {% if edu.cgpa %}· {{ edu.cgpa }}{% endif %}</p>
+                            {% if edu.description %}<p>{{ edu.description }}</p>{% endif %}
+                        </div>
+                        <div class="cms-row-actions">
+                            <form method="POST" action="{{ url_for('move_education', item_id=edu.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('move_education', item_id=edu.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                            </form>
+                            <button type="button" class="cms-btn cms-btn-sm edit-education"
+                                data-id="{{ edu.id }}"
+                                data-marker="{{ edu.marker }}"
+                                data-degree="{{ edu.degree }}"
+                                data-institution="{{ edu.institution }}"
+                                data-field="{{ edu.field_of_study }}"
+                                data-duration="{{ edu.duration }}"
+                                data-cgpa="{{ edu.cgpa }}"
+                                data-description="{{ edu.description }}"
+                                data-visible="{{ edu.is_visible }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_education', item_id=edu.id) }}"
+                                data-confirm="Delete education entry '{{ edu.degree }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="cms-muted">No education entries added yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: SKILLS & CATEGORIES -->
+        <section class="cms-tab" id="skills-cms">
+            <div class="cms-grid-2">
+                <div class="cms-panel">
+                    <div class="cms-panel-header">
+                        <div>
+                            <h2 id="cat-form-heading">Add Skill Category</h2>
+                            <p class="cms-muted">Organize skills into cards.</p>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('save_skill_category') }}" class="cms-form" id="cat-form">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="category_id" id="category_id">
+                        <div class="cms-grid-2">
+                            <label class="cms-field">Number<input type="text" name="badge_number" id="cat_badge" placeholder="07"></label>
+                            <label class="cms-field">Category Name *<input type="text" name="name" id="cat_name" placeholder="e.g. Cloud & MLOps" required></label>
+                        </div>
+                        <label class="cms-check" style="width:fit-content;">
+                            <input type="checkbox" name="is_visible" id="cat_visible" value="1" checked>
+                            Visible
+                        </label>
+                        <div class="cms-actions">
+                            <button type="submit" class="cms-btn cms-btn-primary" id="cat-save-btn">Add Category</button>
+                            <button type="button" class="cms-btn" id="cat-cancel-btn" hidden>Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="cms-panel">
+                    <div class="cms-panel-header">
+                        <div>
+                            <h2 id="skill-form-heading">Add Skill</h2>
+                            <p class="cms-muted">Add unlimited skills with optional icon &amp; proficiency.</p>
+                        </div>
+                    </div>
+                    <form method="POST" action="{{ url_for('save_skill_item') }}" class="cms-form" id="skill-form">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="skill_id" id="skill_id">
+                        <div class="cms-grid-2">
+                            <label class="cms-field">
+                                Category *
+                                <select name="category_id" id="skill_category_id" required>
+                                    {% for cat in skill_categories %}
+                                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label class="cms-field">Skill Name *<input type="text" name="name" id="skill_name" placeholder="e.g. PyTorch" required></label>
+                        </div>
+                        <div class="cms-grid-2">
+                            <label class="cms-field">Proficiency (optional)<input type="text" name="proficiency" id="skill_proficiency" placeholder="e.g. Advanced or 90%"></label>
+                            <label class="cms-field">Icon / Symbol (optional)<input type="text" name="icon" id="skill_icon" placeholder="e.g. 🔥"></label>
+                        </div>
+                        <label class="cms-check" style="width:fit-content;">
+                            <input type="checkbox" name="is_visible" id="skill_visible" value="1" checked>
+                            Visible
+                        </label>
+                        <div class="cms-actions">
+                            <button type="submit" class="cms-btn cms-btn-primary" id="skill-save-btn">Add Skill</button>
+                            <button type="button" class="cms-btn" id="skill-cancel-btn" hidden>Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header"><div><h2>All Categories &amp; Skills</h2></div></div>
+                <div class="cms-list">
+                    {% for cat in skill_categories %}
+                    <div class="cms-row" style="flex-direction:column; align-items:stretch;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                            <div>
+                                <h3 style="font-size:17px;">{{ cat.badge_number }} · {{ cat.name }}
+                                    {% if not cat.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                                </h3>
+                            </div>
+                            <div class="cms-row-actions">
+                                <form method="POST" action="{{ url_for('move_skill_category', cat_id=cat.id) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="direction" value="up">
+                                    <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('move_skill_category', cat_id=cat.id) }}">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="direction" value="down">
+                                    <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                                </form>
+                                <button type="button" class="cms-btn cms-btn-sm edit-category"
+                                    data-id="{{ cat.id }}"
+                                    data-badge="{{ cat.badge_number }}"
+                                    data-name="{{ cat.name }}"
+                                    data-visible="{{ cat.is_visible }}">Edit Category</button>
+                                <form method="POST" action="{{ url_for('delete_skill_category', cat_id=cat.id) }}"
+                                    data-confirm="Delete category '{{ cat.name }}' and all its skills?">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete Category</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="cms-list" style="margin-top:8px;">
+                            {% for sk in cat['items'] %}
+                            <div class="cms-row" style="background:var(--cms-bg); padding:10px 14px;">
+                                <div class="cms-row-info">
+                                    <strong style="font-size:14px;">{% if sk.icon %}{{ sk.icon }} {% endif %}{{ sk.name }}</strong>
+                                    {% if sk.proficiency %}<span class="cms-pill cms-pill-accent">{{ sk.proficiency }}</span>{% endif %}
+                                    {% if not sk.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                                </div>
+                                <div class="cms-row-actions">
+                                    <form method="POST" action="{{ url_for('move_skill_item', skill_id=sk.id) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="direction" value="up">
+                                        <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('move_skill_item', skill_id=sk.id) }}">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="direction" value="down">
+                                        <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                                    </form>
+                                    <button type="button" class="cms-btn cms-btn-sm edit-skill"
+                                        data-id="{{ sk.id }}"
+                                        data-category-id="{{ sk.category_id }}"
+                                        data-name="{{ sk.name }}"
+                                        data-proficiency="{{ sk.proficiency }}"
+                                        data-icon="{{ sk.icon }}"
+                                        data-visible="{{ sk.is_visible }}">Edit</button>
+                                    <form method="POST" action="{{ url_for('delete_skill_item', skill_id=sk.id) }}"
+                                        data-confirm="Delete skill '{{ sk.name }}'?">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% else %}
+                            <p class="cms-muted">No skills in this category yet.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: PROJECTS -->
+        <section class="cms-tab" id="projects-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2 id="form-heading">Add New Project</h2>
+                        <p class="cms-muted">Add a project, upload an image, toggle featured/visibility, or edit an existing project.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_project') }}" enctype="multipart/form-data" class="cms-form" id="project-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="project_id" id="project_id">
+
+                    <label class="cms-field">
+                        Project Name *
+                        <input type="text" name="title" id="title" placeholder="e.g. Anomalous User Detection" required>
+                    </label>
+                    <label class="cms-field">
+                        Project Description *
+                        <textarea name="description" id="description" rows="4" placeholder="Describe your project..." required></textarea>
+                    </label>
+                    <label class="cms-field">
+                        Technologies
+                        <input type="text" name="tech" id="tech" placeholder="Python, Flask, XGBoost">
+                        <small>Separate technologies using commas.</small>
+                    </label>
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            GitHub Repository URL
+                            <input type="url" name="github_url" id="github_url" placeholder="https://github.com/username/project">
+                        </label>
+                        <label class="cms-field">
+                            Live Demo URL
+                            <input type="url" name="live_url" id="live_url" placeholder="https://your-project-url.com">
+                        </label>
+                    </div>
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Upload Project Image (optional)
+                            <input type="file" name="image_file" id="project_image_file" accept="image/*" data-preview-target="project-img-preview">
+                            <div class="cms-preview-box" id="project-img-preview">
+                                <span class="cms-muted">Image preview appears here when selected.</span>
+                            </div>
+                        </label>
+                        <div style="display:grid; gap:12px; align-content:start;">
+                            <label class="cms-field">
+                                Or External Image URL (optional)
+                                <input type="url" name="image_url" id="image_url" placeholder="https://example.com/image.png">
+                            </label>
+                            <label class="cms-check">
+                                <input type="checkbox" name="remove_project_image" value="1">
+                                Remove uploaded image when saving
+                            </label>
+                        </div>
+                    </div>
+                    <div class="cms-actions">
+                        <label class="cms-check">
+                            <input type="checkbox" name="featured" id="featured" value="1">
+                            Feature this project
+                        </label>
+                        <label class="cms-check">
+                            <input type="checkbox" name="is_visible" id="project_visible" value="1" checked>
+                            Visible on Portfolio
+                        </label>
+                    </div>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary" id="save-button">Add Project</button>
+                        <button type="button" class="cms-btn" id="cancel-edit" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div><h2>Manage Projects ({{ projects|length }})</h2></div>
+                </div>
+                <div class="cms-list">
+                    {% for project in projects %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>
+                                {{ project.title }}
+                                {% if project.featured %}<span class="cms-pill cms-pill-accent">Featured</span>{% endif %}
+                                {% if not project.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                            </h3>
+                            <p>{{ project.description }}</p>
+                            {% if project.tech %}<p>{{ project.tech }}</p>{% endif %}
+                            {% if project.image_file_key %}
+                            <div class="cms-preview-box" style="width:fit-content;">
+                                <img class="cms-preview-img" src="{{ url_for('serve_media', storage_key=project.image_file_key) }}" alt="{{ project.title }}">
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="cms-row-actions">
+                            <form method="POST" action="{{ url_for('move_project', project_id=project.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('move_project', project_id=project.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                            </form>
+                            <button type="button" class="cms-btn cms-btn-sm edit-project"
+                                data-id="{{ project.id }}"
+                                data-title="{{ project.title }}"
+                                data-description="{{ project.description }}"
+                                data-tech="{{ project.tech }}"
+                                data-github="{{ project.github_url }}"
+                                data-live="{{ project.live_url }}"
+                                data-image="{{ project.image_url }}"
+                                data-featured="{{ project.featured }}"
+                                data-visible="{{ project.is_visible }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_project', project_id=project.id) }}"
+                                data-confirm="Are you sure you want to delete '{{ project.title }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="cms-muted">No projects added yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 8: EXPERIENCE -->
+        <section class="cms-tab" id="experience-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2 id="exp-form-heading">Add Experience</h2>
+                        <p class="cms-muted">Add internships, work roles, or research experience.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_experience') }}" class="cms-form" id="exp-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="experience_id" id="experience_id">
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Organization *<input type="text" name="organization" id="exp_organization" required></label>
+                        <label class="cms-field">Designation / Role *<input type="text" name="designation" id="exp_designation" required></label>
+                        <label class="cms-field">Duration<input type="text" name="duration" id="exp_duration" placeholder="e.g. Jun 2026 – Aug 2026"></label>
+                    </div>
+                    <label class="cms-field">
+                        Description
+                        <textarea name="description" id="exp_description" rows="3"></textarea>
+                    </label>
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="is_visible" id="exp_visible" value="1" checked>
+                        Visible on Portfolio
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary" id="exp-save-btn">Add Experience</button>
+                        <button type="button" class="cms-btn" id="exp-cancel-btn" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header"><div><h2>Experience Entries ({{ experience_list|length }})</h2></div></div>
+                <div class="cms-list">
+                    {% for exp in experience_list %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>{{ exp.designation }} · {{ exp.organization }}
+                                {% if not exp.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                            </h3>
+                            {% if exp.duration %}<p>{{ exp.duration }}</p>{% endif %}
+                            {% if exp.description %}<p>{{ exp.description }}</p>{% endif %}
+                        </div>
+                        <div class="cms-row-actions">
+                            <form method="POST" action="{{ url_for('move_experience', item_id=exp.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('move_experience', item_id=exp.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                            </form>
+                            <button type="button" class="cms-btn cms-btn-sm edit-experience"
+                                data-id="{{ exp.id }}"
+                                data-organization="{{ exp.organization }}"
+                                data-designation="{{ exp.designation }}"
+                                data-duration="{{ exp.duration }}"
+                                data-description="{{ exp.description }}"
+                                data-visible="{{ exp.is_visible }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_experience', item_id=exp.id) }}"
+                                data-confirm="Delete experience at '{{ exp.organization }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="cms-muted">No experience entries added yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 9: RESUME -->
+        <section class="cms-tab" id="resume-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Upload or Replace PDF Resume</h2>
+                        <p class="cms-muted">Each upload gets a unique filename and no-cache headers so outdated resumes are never served.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('upload_resume') }}" enctype="multipart/form-data" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="cms-grid-2">
+                        <label class="cms-field">
+                            Resume Label
+                            <input type="text" name="title" placeholder="e.g. Sakshi Pandey Resume 2026" value="Sakshi Pandey Resume">
+                        </label>
+                        <label class="cms-field">
+                            Select PDF File *
+                            <input type="file" name="resume_file" accept="application/pdf,.pdf" required data-preview-target="resume-upload-preview">
+                        </label>
+                    </div>
+                    <div class="cms-preview-box" id="resume-upload-preview">
+                        <span class="cms-muted">PDF preview will appear here after selecting a file.</span>
+                    </div>
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="replace_existing" value="1" checked>
+                        Replace &amp; delete old resume PDF completely (recommended)
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Upload &amp; Activate Resume</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if active_resume %}
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Active Public Resume Preview</h2>
+                        <p class="cms-muted">{{ active_resume.original_filename }} · {{ (active_resume.file_size / 1024)|round(1) }} KB</p>
+                    </div>
+                    <div class="cms-actions">
+                        <a href="{{ url_for('view_resume', v=active_resume.id) }}" target="_blank" rel="noopener noreferrer" class="cms-btn">Open in New Tab ↗</a>
+                        <a href="{{ url_for('download_resume', v=active_resume.id) }}" class="cms-btn cms-btn-primary">Download PDF ↓</a>
+                    </div>
+                </div>
+                <iframe class="cms-pdf-frame" src="{{ url_for('admin_preview_resume', resume_id=active_resume.id) }}" title="Active Resume Preview"></iframe>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Resume Section Text &amp; Button Labels</h2>
+                        <p class="cms-muted">Customize the public Resume section heading and buttons.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_resume_settings') }}" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="cms-grid-2">
+                        <label class="cms-field">Eyebrow<input type="text" name="section_eyebrow" value="{{ active_resume.section_eyebrow }}"></label>
+                        <label class="cms-field">Heading<input type="text" name="section_heading" value="{{ active_resume.section_heading }}"></label>
+                    </div>
+                    <label class="cms-field">Description<textarea name="section_description" rows="2">{{ active_resume.section_description }}</textarea></label>
+                    <div class="cms-grid-2">
+                        <label class="cms-field">View Button Text<input type="text" name="button_view_text" value="{{ active_resume.button_view_text }}"></label>
+                        <label class="cms-field">Download Button Text<input type="text" name="button_download_text" value="{{ active_resume.button_download_text }}"></label>
+                    </div>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Save Resume Section Labels</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="cms-panel">
+                <div class="cms-panel-header"><div><h2>Stored Resumes ({{ resumes|length }})</h2></div></div>
+                <div class="cms-list">
+                    {% for res in resumes %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>{{ res.title }}
+                                {% if res.is_active %}<span class="cms-pill cms-pill-success">Active</span>{% endif %}
+                            </h3>
+                            <p>{{ res.original_filename }} · {{ (res.file_size / 1024)|round(1) }} KB · Key: {{ res.storage_key }}</p>
+                        </div>
+                        <div class="cms-row-actions">
+                            <a href="{{ url_for('admin_preview_resume', resume_id=res.id) }}" target="_blank" rel="noopener noreferrer" class="cms-btn cms-btn-sm">Preview</a>
+                            <a href="{{ url_for('admin_download_resume', resume_id=res.id) }}" class="cms-btn cms-btn-sm">Download</a>
+                            {% if not res.is_active %}
+                            <form method="POST" action="{{ url_for('activate_resume', resume_id=res.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-primary cms-btn-sm">Set Active</button>
+                            </form>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('delete_resume', resume_id=res.id) }}"
+                                data-confirm="Delete resume '{{ res.original_filename }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="cms-muted">No resumes uploaded yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 10: CERTIFICATIONS -->
+        <section class="cms-tab" id="certifications-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2 id="cert-form-heading">Add Certification</h2>
+                        <p class="cms-muted">Add certifications with credential URLs and image/PDF uploads.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_certification') }}" enctype="multipart/form-data" class="cms-form" id="cert-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="certification_id" id="certification_id">
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Certificate Title *<input type="text" name="title" id="cert_title" required></label>
+                        <label class="cms-field">Issuer<input type="text" name="issuer" id="cert_issuer" placeholder="e.g. Coursera, Google"></label>
+                        <label class="cms-field">Issue Date<input type="text" name="issue_date" id="cert_date" placeholder="e.g. Oct 2026"></label>
+                    </div>
+                    <label class="cms-field">Credential URL<input type="url" name="credential_url" id="cert_url" placeholder="https://..."></label>
+                    <label class="cms-field">
+                        Upload Certificate Image or PDF (optional)
+                        <input type="file" name="certificate_file" accept="image/*,application/pdf,.pdf" data-preview-target="cert-file-preview">
+                        <div class="cms-preview-box" id="cert-file-preview">
+                            <span class="cms-muted">Certificate preview appears here when selected.</span>
+                        </div>
+                    </label>
+                    <div class="cms-actions">
+                        <label class="cms-check">
+                            <input type="checkbox" name="is_visible" id="cert_visible" value="1" checked>
+                            Visible on Portfolio
+                        </label>
+                        <label class="cms-check">
+                            <input type="checkbox" name="remove_certificate_file" value="1">
+                            Remove uploaded certificate file
+                        </label>
+                    </div>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary" id="cert-save-btn">Add Certification</button>
+                        <button type="button" class="cms-btn" id="cert-cancel-btn" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header"><div><h2>Certifications ({{ certifications|length }})</h2></div></div>
+                <div class="cms-list">
+                    {% for cert in certifications %}
+                    <div class="cms-row">
+                        <div class="cms-row-info">
+                            <h3>{{ cert.title }}
+                                {% if not cert.is_visible %}<span class="cms-pill cms-pill-muted">Hidden</span>{% endif %}
+                            </h3>
+                            <p>{{ cert.issuer }} {% if cert.issue_date %}· {{ cert.issue_date }}{% endif %}</p>
+                            {% if cert.file_key and cert.file_type == 'image' %}
+                            <div class="cms-preview-box" style="width:fit-content;">
+                                <img class="cms-preview-img" src="{{ url_for('serve_media', storage_key=cert.file_key) }}" alt="{{ cert.title }}">
+                            </div>
+                            {% elif cert.file_key and cert.file_type == 'pdf' %}
+                            <p><a href="{{ url_for('serve_media', storage_key=cert.file_key) }}" target="_blank" rel="noopener noreferrer" style="color:var(--cms-accent);">View Uploaded PDF ↗</a></p>
+                            {% endif %}
+                        </div>
+                        <div class="cms-row-actions">
+                            <form method="POST" action="{{ url_for('move_certification', item_id=cert.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="up">
+                                <button type="submit" class="cms-btn cms-btn-sm">↑</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('move_certification', item_id=cert.id) }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="direction" value="down">
+                                <button type="submit" class="cms-btn cms-btn-sm">↓</button>
+                            </form>
+                            <button type="button" class="cms-btn cms-btn-sm edit-certification"
+                                data-id="{{ cert.id }}"
+                                data-title="{{ cert.title }}"
+                                data-issuer="{{ cert.issuer }}"
+                                data-date="{{ cert.issue_date }}"
+                                data-url="{{ cert.credential_url }}"
+                                data-visible="{{ cert.is_visible }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_certification', item_id=cert.id) }}"
+                                data-confirm="Delete certification '{{ cert.title }}'?">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="cms-btn cms-btn-danger cms-btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="cms-muted">No certifications added yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 11: CONTACT & FOOTER -->
+        <section class="cms-tab" id="contact-cms">
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Contact Information &amp; Social Links</h2>
+                        <p class="cms-muted">Updates both the Contact section and Hero social links.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_contact') }}" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Eyebrow<input type="text" name="eyebrow" value="{{ contact.eyebrow }}"></label>
+                        <label class="cms-field">Heading<input type="text" name="heading" value="{{ contact.heading }}"></label>
+                        <label class="cms-field">Subheading<input type="text" name="subheading" value="{{ contact.subheading }}"></label>
+                    </div>
+                    <div class="cms-grid-3">
+                        <label class="cms-field">Email<input type="email" name="email" value="{{ contact.email }}"></label>
+                        <label class="cms-field">Phone<input type="text" name="phone" value="{{ contact.phone }}"></label>
+                        <label class="cms-field">Location<input type="text" name="location" value="{{ contact.location }}"></label>
+                    </div>
+                    <div class="cms-grid-2">
+                        <label class="cms-field">GitHub URL<input type="url" name="github_url" value="{{ contact.github_url }}"></label>
+                        <label class="cms-field">LinkedIn URL<input type="url" name="linkedin_url" value="{{ contact.linkedin_url }}"></label>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span class="cms-muted">Other Social Media Links</span>
+                            <button type="button" class="cms-btn cms-btn-sm" id="add-other-link">+ Add Social Link</button>
+                        </div>
+                        <div class="cms-list" id="other-links-list">
+                            {% for link in contact.other_links %}
+                            <div class="cms-dynamic-row">
+                                <input type="text" name="other_label[]" value="{{ link.label }}" placeholder="Platform">
+                                <input type="url" name="other_url[]" value="{{ link.url }}" placeholder="https://...">
+                                <input type="text" name="other_subtitle[]" value="{{ link.subtitle }}" placeholder="Subtitle">
+                                <button type="button" class="cms-btn cms-btn-danger cms-btn-sm remove-dynamic-row">Remove</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <label class="cms-check" style="width:fit-content;">
+                        <input type="checkbox" name="is_visible" value="1" {% if contact.is_visible %}checked{% endif %}>
+                        Contact Section Visible
+                    </label>
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Save Contact Settings</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="cms-panel">
+                <div class="cms-panel-header">
+                    <div>
+                        <h2>Footer Management</h2>
+                        <p class="cms-muted">Edit footer description, copyright text, social links, and element visibility.</p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ url_for('save_footer') }}" class="cms-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <label class="cms-field">
+                        Footer Brand Description
+                        <textarea name="brand_description" rows="2">{{ footer.brand_description }}</textarea>
+                    </label>
+                    <label class="cms-field">
+                        Copyright Text (year is prepended automatically)
+                        <input type="text" name="copyright_text" value="{{ footer.copyright_text }}">
+                    </label>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span class="cms-muted">Custom Footer Social Links (leave empty to sync automatically from Contact)</span>
+                            <button type="button" class="cms-btn cms-btn-sm" id="add-footer-link">+ Add Footer Link</button>
+                        </div>
+                        <div class="cms-list" id="footer-links-list">
+                            {% for link in footer.social_links %}
+                            <div class="cms-dynamic-row-2">
+                                <input type="text" name="footer_social_label[]" value="{{ link.label }}" placeholder="Label">
+                                <input type="text" name="footer_social_url[]" value="{{ link.url }}" placeholder="https://... or mailto:...">
+                                <button type="button" class="cms-btn cms-btn-danger cms-btn-sm remove-dynamic-row">Remove</button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="cms-checks-grid">
+                        <label class="cms-check"><input type="checkbox" name="show_brand" value="1" {% if footer.show_brand %}checked{% endif %}> Show Brand Column</label>
+                        <label class="cms-check"><input type="checkbox" name="show_quick_links" value="1" {% if footer.show_quick_links %}checked{% endif %}> Show Quick Links</label>
+                        <label class="cms-check"><input type="checkbox" name="show_connect" value="1" {% if footer.show_connect %}checked{% endif %}> Show Connect Links</label>
+                        <label class="cms-check"><input type="checkbox" name="show_copyright" value="1" {% if footer.show_copyright %}checked{% endif %}> Show Copyright</label>
+                        <label class="cms-check"><input type="checkbox" name="show_back_to_top" value="1" {% if footer.show_back_to_top %}checked{% endif %}> Show Back to Top</label>
+                    </div>
+
+                    <div class="cms-actions">
+                        <button type="submit" class="cms-btn cms-btn-primary">Save Footer Settings</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
 </div>
 
-
-<script>
-    const projectForm = document.getElementById("project-form");
-    const formHeading = document.getElementById("form-heading");
-    const saveButton = document.getElementById("save-button");
-    const cancelButton = document.getElementById("cancel-edit");
-
-    const projectId = document.getElementById("project_id");
-    const title = document.getElementById("title");
-    const description = document.getElementById("description");
-    const tech = document.getElementById("tech");
-    const githubUrl = document.getElementById("github_url");
-    const liveUrl = document.getElementById("live_url");
-    const imageUrl = document.getElementById("image_url");
-    const featured = document.getElementById("featured");
-
-    document.querySelectorAll(".edit-project").forEach(button => {
-
-        button.addEventListener("click", () => {
-
-            projectId.value = button.dataset.id;
-            title.value = button.dataset.title;
-            description.value = button.dataset.description;
-            tech.value = button.dataset.tech;
-            githubUrl.value = button.dataset.github;
-            liveUrl.value = button.dataset.live;
-            imageUrl.value = button.dataset.image;
-            featured.checked = button.dataset.featured === "1";
-
-            formHeading.textContent = "Edit Project";
-            saveButton.textContent = "Save Changes";
-            cancelButton.hidden = false;
-
-            projectForm.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-
-        });
-
-    });
-
-    function resetProjectForm() {
-
-        projectForm.reset();
-        projectId.value = "";
-
-        formHeading.textContent = "Add New Project";
-        saveButton.textContent = "Add Project";
-        cancelButton.hidden = true;
-
-    }
-
-    cancelButton.addEventListener("click", resetProjectForm);
-</script>
-
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
 </body>
 </html>
