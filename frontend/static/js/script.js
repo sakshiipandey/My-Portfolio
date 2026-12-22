@@ -1,14 +1,25 @@
 document.addEventListener("DOMContentLoaded", function () {
 
     // Mobile navigation
-    const toggle = document.querySelector(".menu-toggle");
-    const navLinks = document.querySelector(".nav-links");
+    
+// Mobile navigation
+const toggle = document.querySelector(".menu-toggle");
+const navLinks = document.querySelector(".nav-links");
 
-    if (toggle && navLinks) {
-        toggle.addEventListener("click", function () {
-            navLinks.classList.toggle("open");
+if (toggle && navLinks) {
+    toggle.addEventListener("click", function () {
+        const isOpen = navLinks.classList.toggle("active");
+        toggle.setAttribute("aria-expanded", isOpen);
+    });
+
+    navLinks.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+            navLinks.classList.remove("active");
+            toggle.setAttribute("aria-expanded", "false");
         });
-    }
+    });
+}
+
 
     // Automatic footer year
     const year = document.getElementById("current-year");
